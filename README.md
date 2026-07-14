@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# That AI Real Estate Guy
 
-## Getting Started
+Marketing + content/membership website for the **"That AI Real Estate Guy"** personal brand (Romeo Santos III). Teaches real estate agents how to use AI tools; gates premium content behind membership tiers.
 
-First, run the development server:
+## Quick Start
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run dev      # starts Next.js with Turbopack on http://localhost:3000
+npm run build    # production build
+npm run start    # serve production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Routes
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Route | Page | Notes |
+|---|---|---|
+| `/` | Home / Email Gate | Soft email capture; sets free-tier session on submit |
+| `/subscribe` | Subscribe | Single-column signup; Inner Circle mailto CTA |
+| `/blog` | Blog / News | Filterable article listing (nav "News" links here too) |
+| `/blog/[slug]` | Blog Post Detail | Placeholder body; swap in CMS content |
+| `/videos` | Video Library | Category filter pills, tier badges, gradient thumbnails |
+| `/videos/[slug]` | Video Detail | YouTube embed, Up Next sidebar, creator bio |
+| `/tools` | AI Tools Directory | Category filter, star ratings, editorial badges |
+| `/prompts` | Prompt Library | Search + category + model filter + free-only toggle; Copy button; TierGate on paid prompts |
+| `/support` | Support | Mailto link |
+| `/privacy` | Privacy Policy | Placeholder |
+| `/terms` | Terms of Service | Placeholder |
+| `/preferences` | Manage Preferences | Placeholder |
+| `/unsubscribe` | Unsubscribe | Placeholder |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Key Decisions
 
-## Learn More
+- **"News" nav link** points to `/blog` — no separate news route needed for now.
+- **Auth is client-only.** `useMembership()` hook stores `{ isLoggedIn, tier, email }` in `localStorage`. Look for `// TODO: server-side gating` in `components/EmailCapture.tsx` to see where a real API call would go.
+- **Membership tiers:** `free | subscriber | inner-circle`. `TierGate` component blurs gated content and shows an upgrade CTA when the user's tier is too low.
+- **Tailwind v4** (CSS-based config via `@theme` in `globals.css`; no `tailwind.config.ts`).
+- **YouTube IDs in seed data** are placeholder public videos. See `// TODO: replace with real content` in `data/videos.ts`.
 
-To learn more about Next.js, take a look at the following resources:
+## Structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+app/                  # Next.js App Router pages
+components/           # Shared UI: Nav, Footer, Logo, Pill, Badge, TierGate, EmailCapture
+data/                 # Seed data (TypeScript arrays) — easy to move to a CMS
+  videos.ts
+  blogPosts.ts
+  tools.ts
+  prompts.ts
+hooks/
+  useMembership.ts    # localStorage-backed membership state
+types/
+  index.ts            # Shared TypeScript types (Video, BlogPost, Tool, Prompt, Tier)
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Plugging In Real Content
 
-## Deploy on Vercel
+1. **CMS** — Replace the arrays in `data/*.ts` with API calls to Contentful, Sanity, or similar. Types are already defined in `types/index.ts`.
+2. **Real auth/gating** — In `components/EmailCapture.tsx`, replace the `login(email, 'free')` call with a POST to your auth endpoint. In `hooks/useMembership.ts`, swap `localStorage` for a session cookie or JWT.
+3. **YouTube IDs** — Update `youtubeId` per entry in `data/videos.ts` with your real video IDs.
+4. **Blog content** — Add a `content` field to `BlogPost` type and render it in `app/blog/[slug]/page.tsx` (currently a placeholder).
+5. **Email provider** — Wire up `/preferences` and `/unsubscribe` to your ESP (ConvertKit, Beehiiv, etc.).
+6. **Legal copy** — Replace placeholder text in `/privacy` and `/terms`.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deploy to Vercel
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+vercel deploy
+```
+
+No environment variables required for the base build. Add them as needed when wiring up a CMS, auth provider, or email service.
